@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Probability Commute: The Fork in the Road 🚗💨</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #2c3e50;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 850px;
+            width: 100%;
+            background: #34495e;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            text-align: center;
+        }
+        h1 { color: #f1c40f; margin-bottom: 5px; }
+        h3 { color: #ecf0f1; font-weight: 300; margin-top: 0; }
+        
+        .road-scene {
+            background: #111;
+            height: 200px;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 4px solid #7f8c8d;
+        }
+
+        .car {
+            font-size: 40px;
+            position: absolute;
+            left: 10%;
+            transition: all 1s ease-in-out;
+            z-index: 2;
+        }
+
+        .fork-visual {
+            position: absolute;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            font-weight: bold;
+            color: #aaa;
+        }
+
+        .road-line {
+            border-top: 3px dashed #f1c40f;
+            width: 100%;
+            position: absolute;
+            top: 50%;
+        }
+
+        .choices-container {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .route-card {
+            background: #2c3e50;
+            border: 3px solid #7f8c8d;
+            border-radius: 10px;
+            padding: 20px;
+            width: 40%;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .route-card:hover {
+            transform: scale(1.03);
+            border-color: #f1c40f;
+        }
+
+        .route-card h2 { margin-top: 0; color: #ecf0f1; }
+
+        .status-box {
+            background: #1a252f;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 18px;
+            min-height: 40px;
+            margin: 20px 0;
+            border-left: 5px solid #e67e22;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        button.action-btn {
+            background: #e67e22;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            display: none;
+            margin: 0 auto;
+        }
+        button.action-btn:hover { background: #d35400; }
+
+        .dashboard {
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .stats-box {
+            background: #2c3e50;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: left;
+        }
+        .stats-box h4 { margin-top: 0; text-align: center; color: #f1c40f; border-bottom: 2px solid #34495e; padding-bottom: 5px;}
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            padding: 8px;
+            border-bottom: 1px solid #34495e;
+            text-align: center;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🚗 Probability Commute Simulator</h1>
+    <h3>Choose your path and test the mathematical odds!</h3>
+
+    <div class="road-scene">
+        <div class="road-line"></div>
+        <div id="player-car" class="car">🚗</div>
+        <div class="fork-visual">
+            <div style="border-bottom: 2px solid #555; padding-bottom: 15px;">🛣️ Highway Route A</div>
+            <div style="border-top: 2px solid #555; padding-top: 15px;">⛰️ Canyon Route B</div>
+        </div>
+    </div>
+
+    <div id="status-box" class="status-box">
+        🛣️ You are driving home! Ahead lies a fork in the road. Click on a route below to make your choice.
+    </div>
+
+    <div id="choices" class="choices-container">
+        <div class="route-card" onclick="driveRoute('A')">
+            <h2>🛣️ Highway A</h2>
+            <p><strong>Known Odds:</strong> Usually fast, but has a <strong>30% chance</strong> of a heavy construction bottleneck 🚧.</p>
+        </div>
+        <div class="route-card" onclick="driveRoute('B')">
+            <h2>⛰️ Canyon B</h2>
+            <p><strong>Known Odds:</strong> Wild mountain path. Has a <strong>60% chance</strong> of slowing down due to rockslides or wildlife 🐐.</p>
+        </div>
+    </div>
+
+    <button id="next-btn" class="action-btn" onclick="resetNextRun()">Drive Next Morning</button>
+
+    <div class="dashboard">
+        <div class="stats-box">
+            <h4>📊 Your Live Travel Data</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Route Choice</th>
+                        <th>Total Runs</th>
+                        <th>Clear Drives</th>
+                        <th>Delayed Drives</th>
+                        <th>Observed Delay %</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Highway A</td>
+                        <td id="count-A">0</td>
+                        <td id="clear-A">0</td>
+                        <td id="delay-A">0</td>
+                        <td id="pct-A" style="font-weight:bold; color:#e67e22;">0%</td>
+                    </tr>
+                    <tr>
+                        <td>Canyon B</td>
+                        <td id="count-B">0</td>
+                        <td id="clear-B">0</td>
+                        <td id="delay-B">0</td>
+                        <td id="pct-B" style="font-weight:bold; color:#e67e22;">0%</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p style="font-size: 12px; margin-top: 10px; text-align: center; color: #bdc3c7;">
+                Goal: Try making at least 15-30 total trips to see if your real stats settle near the true probabilities!
+            </p>
+        </div>
+
+        <div class="stats-box">
+            <h4>💡 The Math Behind The Roads</h4>
+            <p>Every time you select a road, the computer generates a random number from 1 to 100 to decide your fate:</p>
+            <ul>
+                <li><strong>Highway A:</strong> Delayed if roll is 1 to 30 (Theoretical Probability = <strong>30%</strong>).</li>
+                <li><strong>Canyon B:</strong> Delayed if roll is 1 to 60 (Theoretical Probability = <strong>60%</strong>).</li>
+            </ul>
+            <p><em>Notice how in short bursts of driving, bad luck can make Highway A look worse than B, but over a long period, the true probability laws will take over!</em></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Game variables tracking state
+    let isDriving = false;
+    let stats = {
+        A: { total: 0, clear: 0, delay: 0 },
+        B: { total: 0, clear: 0, delay: 0 }
+    };
+
+    function driveRoute(choice) {
+        if (isDriving) return;
+        isDriving = true;
+
+        const car = document.getElementById('player-car');
+        const statusBox = document.getElementById('status-box');
+        const roll = Math.floor(Math.random() * 100) + 1; // Random number 1 - 100
+        
+        let delayed = false;
+        let eventText = "";
+
+        // Visual animation choice adjustments
+        if (choice === 'A') {
+            car.style.top = '15%'; // Move up toward Highway
+            stats.A.total++;
+            if (roll <= 30) {
+                delayed = true;
+                stats.A.delay++;
+                eventText = "🚧 Construction Bottleneck! You got stuck in bumper-to-bumper traffic. Travel time: 60 mins.";
+            } else {
+                stats.A.clear++;
+                eventText = "🟢 Clear Roads! You zipped right through the highway. Travel time: 20 mins.";
+            }
+        } else {
+            car.style.top = '60%'; // Move down toward Canyon
+            stats.B.total++;
+            if (roll <= 60) {
+                delayed = true;
+                stats.B.delay++;
+                eventText = "🐐 Mountain Road Block! A herd of wild goats blocked the narrow pass. Travel time: 45 mins.";
+            } else {
+                stats.B.clear++;
+                eventText = "🟢 Scenic & Empty! No obstacles in the canyon today. Travel time: 25 mins.";
+            }
+        }
+
+        // Animate the driving layout
+        car.style.left = '50%';
+        statusBox.innerText = "🚙 Driving... watching out for conditional changes...";
+
+        setTimeout(() => {
+            car.style.left = '85%';
+            statusBox.innerHTML = `<strong>Result:</strong> ${eventText} <br><span style='font-size: 14px; color: #bdc3c7;'> (The computer rolled a ${roll} for this trip)</span>`;
+            
+            updateStatsTable();
+            document.getElementById('choices').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'block';
+        }, 1200);
+    }
+
+    function updateStatsTable() {
+        // Highway A Calculations
+        const pctA = stats.A.total > 0 ? ((stats.A.delay / stats.A.total) * 100).toFixed(1) : 0;
+        document.getElementById('count-A').innerText = stats.A.total;
+        document.getElementById('clear-A').innerText = stats.A.clear;
+        document.getElementById('delay-A').innerText = stats.A.delay;
+        document.getElementById('pct-A').innerText = pctA + "%";
+
+        // Canyon B Calculations
+        const pctB = stats.B.total > 0 ? ((stats.B.delay / stats.B.total) * 100).toFixed(1) : 0;
+        document.getElementById('count-B').innerText = stats.B.total;
+        document.getElementById('clear-B').innerText = stats.B.clear;
+        document.getElementById('delay-B').innerText = stats.B.delay;
+        document.getElementById('pct-B').innerText = pctB + "%";
+    }
+
+    function resetNextRun() {
+        isDriving = false;
+        const car = document.getElementById('player-car');
+        car.style.transition = 'none';
+        car.style.left = '10%';
+        car.style.top = '40%';
+        
+        // Force reflow to clear transition resetting smoothly
+        void car.offsetWidth; 
+        car.style.transition = 'all 1s ease-in-out';
+
+        document.getElementById('choices').style.display = 'flex';
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('status-box').innerText = "🛣️ Another morning commute! Which route will you take today?";
+    }
+</script>
+
+</body>
+</html>
